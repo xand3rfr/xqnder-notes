@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>notes · xqnder</title>
+<meta name="description" content="Shared real-time whiteboard notes. Sponsored by sir.gg.">
+<meta name="theme-color" content="#07070b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='4' width='24' height='24' rx='5' fill='%23ff4fd8'/%3E%3Cpath d='M10 12h12M10 17h12M10 22h7' stroke='%2307070b' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="bg-gradient"></div>
+
+<!-- ================= HOME ================= -->
+<main id="home" hidden>
+  <section class="hero card">
+    <div class="logo-mark">
+      <svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="6" fill="url(#g)"/><path d="M10 12h12M10 17h12M10 22h7" stroke="#07070b" stroke-width="2.4" stroke-linecap="round"/><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4fd8"/><stop offset="1" stop-color="#8b5cff"/></linearGradient></defs></svg>
+    </div>
+    <h1 class="name">notes</h1>
+    <p class="bio">a shared whiteboard for ideas: sticky notes, text and drawing, live with friends.</p>
+    <div class="hero-actions">
+      <button id="new-board" class="btn primary">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        New board
+      </button>
+      <button id="edit-name" class="btn ghost">Name: <b id="home-name"></b></button>
+    </div>
+  </section>
+
+  <section class="card boards-card">
+    <div class="section-head">
+      <h2>Your boards</h2>
+      <span class="muted small">saved in this browser</span>
+    </div>
+    <ul id="board-list"></ul>
+    <p id="board-empty" class="muted empty">No boards yet. Make one, or open an invite link someone sent you.</p>
+  </section>
+
+  <section class="card sponsor-card">
+    <span class="muted small sponsor-label">sponsored by</span>
+    <a class="sponsor-main" href="https://sir.gg/" target="_blank" rel="noopener">
+      <img src="https://sir.gg/logo.png?v=3" alt="" width="56" height="56" onerror="this.style.display='none'">
+      <div>
+        <div class="sponsor-name">sir.gg</div>
+        <div class="sponsor-tag">Your name. Free forever.</div>
+      </div>
+    </a>
+    <p class="muted sponsor-copy">Free vanity links for Discord servers and creators. Claim <b>sir.gg/yourname</b> and point it anywhere, with backup links, previews and click stats included.</p>
+    <div class="sponsor-links">
+      <a class="btn small-btn" href="https://app.sir.gg/register/" target="_blank" rel="noopener">Claim your name</a>
+      <a class="btn ghost small-btn" href="https://discord.sir.gg/" target="_blank" rel="noopener">Discord</a>
+    </div>
+  </section>
+
+  <footer class="foot muted small"><a href="https://xqnder.xyz/">@xqnder</a></footer>
+</main>
+
+<!-- ================= BOARD ================= -->
+<div id="board" hidden>
+  <div id="viewport">
+    <div id="world">
+      <div id="items"></div>
+      <svg id="ink" overflow="visible"><g id="strokes"></g><path id="live-stroke"/></svg>
+      <div id="cursors"></div>
+    </div>
+    <div id="marquee" hidden></div>
+  </div>
+
+  <header id="topbar">
+    <a href="/" class="pill icon-btn" title="All boards" id="back">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <div class="pill title-pill">
+      <input id="title" maxlength="80" spellcheck="false" aria-label="Board title">
+      <span id="role-badge" hidden>view only</span>
+      <span id="conn" title="Connecting…"></span>
+    </div>
+    <div class="spacer"></div>
+    <div id="peers" class="pill"></div>
+    <button id="share-btn" class="btn primary">Share</button>
+  </header>
+
+  <nav id="toolbar" class="pill">
+    <button data-tool="select" title="Select (V)"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10 19z" fill="currentColor"/></svg></button>
+    <button data-tool="hand" title="Pan (H, or hold Space)"><svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 013 0V11m0-6.5a1.5 1.5 0 013 0V11m0-5a1.5 1.5 0 013 0v7.5c0 4-2.5 7-6.5 7S5 18 4 15l-1-3a1.4 1.4 0 012.5-1.2L8 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <span class="sep"></span>
+    <button data-tool="note" class="edit-only" title="Sticky note (N)"><svg viewBox="0 0 24 24"><path d="M5 4h14v10l-6 6H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 20v-6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+    <button data-tool="text" class="edit-only" title="Text (T)"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button data-tool="pen" class="edit-only" title="Pen (P)"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z M14 7l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+    <button data-tool="eraser" class="edit-only" title="Eraser (E)"><svg viewBox="0 0 24 24"><path d="M16 4l5 5-10 10H6l-3-3z M10 10l5 5 M8 20h13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
+    <span class="sep edit-only"></span>
+    <div id="swatches" class="edit-only"></div>
+    <div id="sizes" class="edit-only">
+      <button data-size="2" title="Thin"><i style="width:4px;height:4px"></i></button>
+      <button data-size="4" title="Medium"><i style="width:7px;height:7px"></i></button>
+      <button data-size="9" title="Thick"><i style="width:11px;height:11px"></i></button>
+    </div>
+  </nav>
+
+  <div id="zoombar" class="pill">
+    <button id="undo" class="edit-only" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 010 10h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="redo" class="edit-only" title="Redo (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H9a5 5 0 000 10h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <span class="sep edit-only"></span>
+    <button id="zoom-out" title="Zoom out">−</button>
+    <button id="zoom-level" title="Reset zoom">100%</button>
+    <button id="zoom-in" title="Zoom in">+</button>
+  </div>
+
+  <a id="sponsor-badge" href="https://sir.gg/" target="_blank" rel="noopener" title="sir.gg · Your name. Free forever.">
+    <img src="https://sir.gg/logo.png?v=3" alt="" width="18" height="18" onerror="this.style.display='none'">
+    <span>Sponsored by <b>sir.gg</b></span>
+  </a>
+</div>
+
+<!-- ================= DIALOGS ================= -->
+<div id="modal" class="modal" hidden>
+  <div class="card modal-card" role="dialog" aria-modal="true">
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="/app.js" type="module"></script>
+</body>
+</html>
